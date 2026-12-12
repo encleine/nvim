@@ -21,25 +21,46 @@ local function parse(output)
 	return status
 end
 
-local cache = { status = nil, time = 0, running = false }
-local TTL_MS = 2000
+local cache = { status = nil, running = false, dirty = false }
 
---- Returns the last known repo status (nil outside a git repo) and refreshes it
---- in the background, so callers like the tabline never block on git.
-function M.Get_git_repo_status()
-	if not cache.running and vim.uv.now() - cache.time > TTL_MS then
-		cache.running = true
-		vim.system({ "git", "status", "--porcelain" }, { text = true }, function(res)
-			cache.status = res.code == 0 and parse(res.stdout) or nil
-			cache.time = vim.uv.now()
-			cache.running = false
-			vim.schedule(function()
-				vim.cmd.redrawtabline()
-			end)
-		end)
+local function refresh()
+	if cache.running then
+		cache.dirty = true -- something changed mid-run: run once more afterwards
+		return
 	end
+	cache.running = true
+	-- --no-optional-locks: never take index.lock, so this can't clash with lazygit/git
+	vim.system({ "git", "--no-optional-locks", "status", "--porcelain" }, { text = true }, function(res)
+		local status = res.code == 0 and parse(res.stdout) or nil
+		vim.schedule(function()
+			cache.status = status
+			cache.running = false
+			vim.cmd.redrawtabline()
+			if cache.dirty then
+				cache.dirty = false
+				refresh()
+			end
+		end)
+	end)
+end
 
+-- Refresh only when the repo can have changed, instead of polling on every redraw.
+local timer = assert(vim.uv.new_timer())
+local function refresh_soon()
+	timer:start(300, 0, vim.schedule_wrap(refresh)) -- debounce bursts (e.g. :wa)
+end
+
+vim.api.nvim_create_autocmd({ "BufWritePost", "FocusGained", "DirChanged", "TermClose", "ShellCmdPost" }, {
+	group = vim.api.nvim_create_augroup("custom-git-status", { clear = true }),
+	callback = refresh_soon,
+})
+
+--- Last known repo status (nil outside a git repo). Never blocks.
+function M.Get_git_repo_status()
 	return cache.status
 end
+
+M.refresh = refresh_soon
+refresh_soon() -- first fetch (module may load after VimEnter, e.g. from the dashboard)
 
 return M

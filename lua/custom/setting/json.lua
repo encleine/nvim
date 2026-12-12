@@ -1,5 +1,3 @@
-local plenary = require("plenary.path")
-
 local data = {
 	settings = nil,
 	palette = nil,
@@ -15,13 +13,11 @@ local function read_json_file(filepath)
 		return data[loc]
 	end
 
-	local path = plenary:new(filepath)
-	if not path:exists() then
+	if vim.fn.filereadable(filepath) == 0 then
 		return {}
 	end
 
-	local content = path:read()
-	data[loc] = vim.json.decode(content)
+	data[loc] = vim.json.decode(table.concat(vim.fn.readfile(filepath), "\n"))
 	return data[loc]
 end
 

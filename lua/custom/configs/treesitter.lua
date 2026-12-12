@@ -12,13 +12,23 @@ return function()
 		"markdown",
 		"dockerfile",
 		"yaml",
+		-- noice cmdline highlighting
+		"regex",
+		"bash",
 	})
+
+	-- nvim-treesitter's indentexpr re-walks the tree on every new line: ~330ms per <CR>/o
+	-- on a 54k-line file. Above this size keep the filetype's regular indent instead.
+	local TS_INDENT_MAX_LINES = 5000
 
 	-- Native treesitter: highlighting + indentation for any filetype with a parser
 	vim.api.nvim_create_autocmd("FileType", {
 		group = vim.api.nvim_create_augroup("treesitter-start", { clear = true }),
 		callback = function(args)
-			if pcall(vim.treesitter.start, args.buf) then
+			if
+				pcall(vim.treesitter.start, args.buf)
+				and vim.api.nvim_buf_line_count(args.buf) <= TS_INDENT_MAX_LINES
+			then
 				vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
 			end
 		end,

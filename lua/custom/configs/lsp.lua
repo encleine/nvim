@@ -9,7 +9,7 @@ return function()
 			map("n", "<leader>rn", vim.lsp.buf.rename, "[R]e[n]ame")
 			map("n", "<leader>ra", vim.lsp.buf.code_action, "[C]ode [A]ction")
 
-			map("n", "gd", require("telescope.builtin").lsp_definitions, "[G]oto [D]efinition")
+			map("n", "gd", function() Snacks.picker.lsp_definitions() end, "[G]oto [D]efinition")
 			map("n", "<leader>lc", vim.lsp.codelens.run, "[L]SP [C]odeLens Run")
 
 			local client = vim.lsp.get_client_by_id(event.data.client_id)

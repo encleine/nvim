@@ -24,7 +24,7 @@ vim.opt.rtp:prepend(lazypath)
 --    [[ autoformat ]]
 --    [[ treesitter ]]
 --    [[ colorizer ]]
---    [[ telescope ]]
+--    [[ snacks (picker, dashboard, lazygit) ]]
 --    [[ gitsigns ]]
 --    [[ nvim-cmp ]]
 --    [[ lualine ]]
@@ -35,9 +35,12 @@ vim.opt.rtp:prepend(lazypath)
 --    [[ init ]]
 --    [[ lsp ]]
 --    [[ oil ]]
+-- Options are only read when the plugins are passed under `spec`; without it the
+-- whole table is treated as a plugin spec and every option below is ignored.
 require('lazy').setup({
-  import = 'custom.plugins',
+  spec = { { import = 'custom.plugins' } },
   change_detection = { notify = false },
+  rocks = { enabled = false }, -- no plugin needs luarocks
   performance = {
     cache = {
       enabled = true,
@@ -58,7 +61,6 @@ require('lazy').setup({
 require 'custom.setting'
 
 -- [[ Custome theming ]]
---   [[ telescope ]]
 --   [[ lueline ]]
 --   [[ noice ]]
 --   [[ folds ]]

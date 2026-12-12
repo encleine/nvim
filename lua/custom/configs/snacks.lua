@@ -30,9 +30,32 @@ return function()
 		},
 		picker = {
 			ui_select = true,
+			-- Same look as the old telescope setup:
+			--   default: telescope's layout (results + prompt left, preview right)
+			--   files / git_branches: telescope's dropdown without preview
+			layout = { preset = "telescope" },
+			sources = {
+				files = { layout = { preset = "select" } },
+				git_branches = { layout = { preset = "select" } },
+				-- `lines` ships its own layout (ivy + preview in the main window)
+				lines = { layout = { preset = "telescope", preview = true } },
+			},
+			win = {
+				input = {
+					keys = {
+						-- close straight from insert mode (like the old telescope setup)
+						["<Esc>"] = { "close", mode = { "n", "i" } },
+					},
+					wo = { winblend = 10 },
+				},
+				list = { wo = { winblend = 10 } },
+				preview = { wo = { winblend = 10 } },
+			},
 		},
 
 		notifier = { enabled = true },
+		-- files > 1.5MB (or minified) get filetype "bigfile": no treesitter, LSP, lint, ...
+		bigfile = { enabled = true },
 		dashboard = {
 			enabled = true,
 			width = 85,
