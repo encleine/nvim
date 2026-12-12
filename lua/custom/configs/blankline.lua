@@ -1,7 +1,8 @@
 return function()
-	local palette = require("custom.setting.json").palette()
 	local hooks = require("ibl.hooks")
+	-- ibl re-runs this on every ColorScheme, so read the current palette each time
 	hooks.register(hooks.type.HIGHLIGHT_SETUP, function()
+		local palette = require("custom.setting.json").palette()
 		vim.api.nvim_set_hl(0, "blankLine_scope_pink", { fg = palette.pink })
 	end)
 

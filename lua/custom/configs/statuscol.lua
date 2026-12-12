@@ -32,6 +32,19 @@ return function()
 			return ""
 		end
 
+		-- Virtual lines (codelens above a line, virtnum < 0) and wrapped rows
+		-- (virtnum > 0) only continue a fold; they never start or end one.
+		if args.virtnum ~= 0 then
+			local lnum = args.virtnum < 0 and args.lnum - 1 or args.lnum
+			local info = lnum > 0 and fold_info({ wp = args.wp, lnum = lnum })
+			local inside = info and info.level > 0 and not info.closed
+			-- above a line: blank if the previous line's fold ended there (top level)
+			if inside and args.virtnum < 0 and info.last and info.level == 1 then
+				inside = false
+			end
+			return (inside and "┃" or " ") .. (" "):rep(width - 1) .. "%*"
+		end
+
 		local fold = fold_info(args)
 		local sep = ""
 		local level = fold.level

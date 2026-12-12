@@ -1,11 +1,11 @@
--- [[ added comment string for sql files ]]
-local group = vim.api.nvim_create_augroup('htlmTabs', { clear = true })
-
-vim.api.nvim_create_autocmd('BufEnter', {
+-- [[ HTML: 4-space indent ]]
+vim.api.nvim_create_autocmd("FileType", {
+	group = vim.api.nvim_create_augroup("htmlTabs", { clear = true }),
+	pattern = "html",
 	callback = function()
-		vim.opt["shiftwidth"] = 4
-		vim.opt["tabstop"]    = 4
+		vim.bo.expandtab = true
+		vim.bo.tabstop = 4
+		vim.bo.shiftwidth = 4
+		vim.bo.softtabstop = 4
 	end,
-	group = group,
-	pattern = '*.html',
 })

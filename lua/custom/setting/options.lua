@@ -35,17 +35,11 @@ vim.o.timeoutlen = 300
 -- Set completeopt to have a better completion experience
 -- vim.o.completeopt = "menuone,noselect"
 
--- NOTE: You should make sure your terminal supports this
-vim.o.termguicolors = true
-
 -- Changed tab size
 vim.o.shiftwidth = 4
 vim.o.softtabstop = 4
 vim.o.tabstop = 4
--- expandtab sw=4 sts=4
-vim.opt["tabstop"] = 4
-vim.opt["shiftwidth"] = 4
-vim.expandtab = true
+vim.o.expandtab = true
 
 -- fold optios
 vim.o.foldcolumn = "2"
@@ -57,8 +51,6 @@ vim.o.foldenable = true
 vim.g.tpipeline_clearstl = 1
 vim.o.showmode = false
 
-vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
-
 -- vim.g.omni_sql_default_compl_type = 'syntax'
 vim.g.ftplugin_sql_omni_key = "<C-0>"
 vim.g.ftplugin_sql_omni_key_right = "<C-0>"
@@ -67,7 +59,7 @@ vim.g.ftplugin_sql_omni_key_left = "<C-0>"
 -- vim.g._ts_force_sync_parsing      = true
 -- vim.opt.clipboard                 = "unnamedplus"
 
-vim.lsp.set_log_level("off")
+vim.lsp.log.set_level("off")
 
 vim.diagnostic.config({
 	virtual_text = { current_line = false },

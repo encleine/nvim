@@ -1,9 +1,11 @@
 local function reload_ghostty(ordinal)
-	vim.fn.system(
-		string.format("cat ~/.config/ghostty/themes/%s > ~/.config/ghostty/themes/current-theme.conf*", ordinal)
-	)
-
-	vim.fn.system("pkill -SIGUSR2 ghostty;")
+	local dir = vim.fs.normalize("~/.config/ghostty/themes/")
+	local ok, err = vim.uv.fs_copyfile(dir .. "/" .. ordinal, dir .. "/current-theme.conf")
+	if not ok then
+		vim.notify("ghostty theme: " .. tostring(err), vim.log.levels.WARN)
+		return
+	end
+	vim.system({ "pkill", "-SIGUSR2", "ghostty" })
 end
 
 return {
@@ -41,12 +43,19 @@ return {
 								return
 							end
 
+							local palette = palettes[selection.display]
+							if not palette then
+								vim.notify("Unknown theme: " .. selection.display, vim.log.levels.ERROR)
+								return
+							end
+
+							-- save first: ColorScheme hooks (ibl, etc.) read the saved palette
+							settings.save_palette(palette)
 							monokai.setup({})
 							catppuccin.setup({})
 
 							reload_ghostty(selection.ordinal)
 
-							local palette = palettes[selection.display]
 							if palette.theme == "monokai" then
 								monokai.setup({ palette = palette, italics = false })
 								vim.cmd.colorscheme(palette.name)
@@ -57,13 +66,7 @@ return {
 								vim.api.nvim_set_hl(0, "LspCodeLens", { fg = palette.teal, italic = true })
 							end
 
-							settings.save_palette(palette)
-							local hooks = require("ibl.hooks")
-							hooks.register(hooks.type.HIGHLIGHT_SETUP, function()
-								vim.api.nvim_set_hl(0, "blankLine_scope_pink", { fg = palette.pink })
-							end)
-
-							vim.cmd("silent! call tpipeline#state#reload()")
+							require("custom.functions.tpipeline").reload()
 							require("custom.configs.lualine").setup(palette)
 						end)
 						return true

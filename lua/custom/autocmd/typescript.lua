@@ -1,12 +1,11 @@
--- [[ added comment string for sql files ]]
-local group = vim.api.nvim_create_augroup("tsTabs", { clear = true })
-
-vim.api.nvim_create_autocmd("BufEnter", {
+-- [[ JS/TS: 2-space indent ]]
+vim.api.nvim_create_autocmd("FileType", {
+	group = vim.api.nvim_create_augroup("tsTabs", { clear = true }),
+	pattern = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
 	callback = function()
-		vim.opt["expandtab"] = true
-		vim.opt["tabstop"] = 2
-		vim.opt["shiftwidth"] = 2
+		vim.bo.expandtab = true
+		vim.bo.tabstop = 2
+		vim.bo.shiftwidth = 2
+		vim.bo.softtabstop = 2
 	end,
-	group = group,
-	pattern = { "*.ts", "*.tsx", "*.jsx", "*.js", "*.html" },
 })

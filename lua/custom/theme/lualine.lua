@@ -4,7 +4,7 @@ return {
 
 		if palette and palette.theme == "catppuccin" then
 			return {
-				theme = "catppuccin",
+				theme = "catppuccin-nvim",
 			}
 		end
 

@@ -1,21 +1,9 @@
--- [[ added comment string for sql files ]]
-local group = vim.api.nvim_create_augroup('sqlComment', { clear = true })
-
-vim.api.nvim_create_autocmd('FileType', {
+-- [[ SQL: comment string and tab width ]]
+vim.api.nvim_create_autocmd("FileType", {
+	group = vim.api.nvim_create_augroup("sqlSettings", { clear = true }),
+	pattern = "sql",
 	callback = function()
-		vim.bo.commentstring = '-- %s'
+		vim.bo.commentstring = "-- %s"
+		vim.bo.tabstop = 4
 	end,
-	group = group,
-	pattern = 'sql',
-})
-
--- [[ added comment string for sql files ]]
-local group = vim.api.nvim_create_augroup('sqlTabs', { clear = true })
-
-vim.api.nvim_create_autocmd('BufEnter', {
-	callback = function()
-		vim.opt["tabstop"] = 4
-	end,
-	group = group,
-	pattern = 'sql',
 })

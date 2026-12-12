@@ -1,11 +1,8 @@
--- [[ added comment string for sql files ]]
-local group = vim.api.nvim_create_augroup("goTabs", { clear = true })
-
-vim.api.nvim_create_autocmd("BufEnter", {
+-- [[ Go: tabs shown 4 wide (ftplugin already sets noexpandtab, shiftwidth=0) ]]
+vim.api.nvim_create_autocmd("FileType", {
+	group = vim.api.nvim_create_augroup("goTabs", { clear = true }),
+	pattern = "go",
 	callback = function()
-		vim.opt["shiftwidth"] = 4
-		vim.opt["tabstop"] = 4
+		vim.bo.tabstop = 4
 	end,
-	group = group,
-	pattern = "*.go",
 })

@@ -35,13 +35,9 @@ vim.keymap.set("n", "<C-s>", ":w<CR>", { silent = true })
 
 -- [[ duplicate line ]]
 vim.keymap.set("n", "<C-d>", function()
-	local _, c = unpack(vim.api.nvim_win_get_cursor(0))
-	local cmd = string.format('"dyy"dp')
-	if c ~= 0 then
-		cmd = string.format('"dyy"dp%dl', c)
-	end
-
-	vim.cmd.normal({ cmd, bang = true })
+	local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+	vim.cmd.normal({ '"dyy"dp', bang = true })
+	vim.api.nvim_win_set_cursor(0, { row + 1, col })
 end, { silent = true, desc = "[D]uplicate line" })
 
 -- [[ stops yanking after paste over ]]
@@ -71,3 +67,10 @@ vim.keymap.set("n", "<leader>l", ":BufferLineCycleNext <CR>", { silent = true })
 vim.keymap.set("n", "<leader>h", ":BufferLineCyclePrev <CR>", { silent = true })
 vim.keymap.set("n", "<leader>k", ":tabnew <cr>", { silent = true })
 vim.keymap.set("n", "<leader>j", "<C-w>T", { silent = true })
+
+-- <C-l> is tmux navigation, so clear multicursors (and search highlight) with <Esc>
+-- instead of the built-in CTRL-L-default.
+vim.keymap.set("n", "<Esc>", function()
+	vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace("nvim.multicursor"), 0, -1)
+	vim.cmd.nohlsearch()
+end, { desc = "Clear multicursors and search highlight" })

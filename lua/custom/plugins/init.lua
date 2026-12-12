@@ -8,6 +8,9 @@ return {
 	{
 		"vimpostor/vim-tpipeline",
 		-- event = "VeryLazy",
+		config = function()
+			require("custom.functions.tpipeline").fix_fillchar()
+		end,
 	},
 
 	{
@@ -24,5 +27,4 @@ return {
 	},
 
 	{ "NMAC427/guess-indent.nvim", opts = {} },
-	"tpope/vim-fugitive",
 }
